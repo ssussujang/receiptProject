@@ -1,0 +1,234 @@
+@charset "UTF-8";
+
+.header {
+	display: flex;								
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	padding: 16px 40px;
+	justify-content: space-between;				
+	align-items: center;
+	z-index: 999;
+	background: rgba(255, 255, 255, 0.9);
+	backdrop-filter: blur(15px);		
+  	border: none;
+  	height: var(--header-h);
+  	box-sizing: border-box;
+}
+
+.navbarBtn {
+	padding: 8px 16px;
+    background: #5054ef;
+    border-radius: 8px;
+    color: #fff;
+    font-weight: 700;
+    margin-left: 6px;
+}
+
+.navbarBtn:hover {
+	filter: brightness(0.95);
+}
+
+.navbar {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: center;
+	gap: 16px;
+	white-space: nowrap;
+}
+
+.logoText {
+  	color: #1f1c6f;
+  	font-size: 24px;
+  	font-weight: 800;
+}
+
+.navbarMenu {
+  	margin: 0;
+  	padding: 8px 10px;
+  	font-weight: 500;
+  	color: #333;
+  	border-radius: 8px;
+}
+
+.navbarMenu:hover {
+	background: rgba(2,32,71,0.05);
+}
+
+.navbarUser {
+	margin-left: 6px;
+	font-weight: 600;
+	color: #111827;
+}
+
+/* 로그인한 유저 */
+.account {
+  	position: relative;
+  	margin-left: 6px;
+}
+
+.accountBtn {
+  	display: inline-flex;
+  	align-items: center;
+  	gap: 8px;
+  	padding: 8px 12px;
+  	border-radius: 999px;
+  	background: rgba(17, 24, 39, 0.06);
+  	border: 1px solid rgba(17, 24, 39, 0.06);
+  	outline: none;
+  	cursor: pointer;
+  	font-weight: 600;
+  	color: #111827;
+}
+
+/* 상위 버튼과 섞이지 않게 */
+.accountBtn:focus-visible {
+  	outline: 2px solid rgba(80, 84, 239, 0.35);
+  	outline-offset: 2px;
+}
+
+.accountBtn:hover {
+  	background: rgba(17, 24, 39, 0.10);
+}
+
+/* 드롭다운 열리게 */
+.account:hover .accountMenu { 
+	display: block; 
+}
+
+/* 드롭다운 메뉴 */
+.accountMenu {
+	display: none;
+  	position: absolute;
+  	right: 0;
+  	top: calc(100% + 6px);
+  	min-width: 160px;
+  	padding: 8px;
+  	border-radius: 12px;
+  	background: #fff;
+  	border: 1px solid rgba(17, 24, 39, 0.08);
+  	box-shadow: 0 10px 30px rgba(17, 24, 39, 0.12);
+  	z-index: 20000;			/* 드롭다운 메뉴 가려지지 않게 */
+}
+
+/* hover 풀리지 않게 */
+.accountMenu::before {
+  	content:"";
+  	position:absolute;
+  	left:0;
+  	right:0;
+  	top:-10px;
+  	height:10px;
+}
+
+.accountItem {
+  	display: block;
+  	width: 100%;
+  	text-align: left;
+  	padding: 10px 10px;
+  	border-radius: 10px;
+  	color: #111827;
+  	font-weight: 500;
+  	background: transparent;
+  	border: none;
+  	cursor: pointer;
+  	font-size: 15px;
+}
+
+.accountItem:hover {
+  	background: rgba(2,32,71,0.05);
+}
+
+.accountItem.danger {
+  	color: #b91c1c;
+}
+
+.accountItem.danger:hover {
+  	background: rgba(185, 28, 28, 0.08);
+}
+
+.footer {
+	background: linear-gradient(to bottom, #0f172a, #1e1b4b);
+	color: white;
+	padding: 44px 40px;
+}
+
+.footerInner {
+	max-width: 1100px;
+	margin: 0 auto;
+	font-size: 15px;
+}
+
+.footerTop {
+  	display: flex;
+  	align-items: flex-start;
+  	justify-content: space-between;
+  	gap: 32px;
+  	padding-bottom: 26px;
+  	border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+.footerBrand {
+  	text-align: left;
+  	min-width: 240px;
+}
+
+.footerName {
+  	margin: 0 0 10px;
+  	font-size: 16px;
+  	font-weight: 800;
+}
+
+.footerDesc {
+  	margin: 0;
+  	opacity: 0.85;
+  	line-height: 1.7;
+}
+
+.footerSns {
+  	margin: 0;
+  	padding: 0;
+  	list-style: none;
+  	display: flex;
+  	gap: 12px;
+  	justify-content: flex-end;
+}
+
+.footerSns a {
+  	color: rgba(255,255,255,0.85);
+  	padding: 6px 10px;
+  	border-radius: 10px;
+  	font-weight: 500;
+}
+
+.footerSns a:hover {
+  	background: rgba(255,255,255,0.10);
+  	color: #fff;
+}
+
+.footerBottom {
+  	padding-top: 22px;
+  	padding-bottom: 6px;
+  	text-align: center;
+  	opacity: 0.75;
+  	font-size: 13px;
+}
+
+.goChatBot {
+  	position: fixed;
+  	right: 24px;
+  	bottom: 24px;
+  	z-index: 10000; /* header(999)보다 크게 */
+}
+
+.goChatBot img {
+  	width: 70px;     
+  	height: 70px;
+  	border-radius: 30%;
+  	border: 2px solid rgba(17, 24, 39, 0.10);
+}
+
+
+
+

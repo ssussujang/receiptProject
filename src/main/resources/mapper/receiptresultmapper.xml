@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.routerecipt.project.mapper.ReceiptResultMapper">
+
+    <!--
+      1) 나의 일별 지출 (오늘 포함 7일)
+      - 결과(Map): { dt: 'yyyy-MM-dd', total: 12345 }
+    -->
+    <select id="selectDailyTotalByUser"
+            parameterType="string"
+            resultType="map">
+        SELECT
+            DATE(r_date) AS dt,
+            SUM(r_price) AS total
+        FROM recipt
+        WHERE r_u = #{value}
+          AND DATE(r_date) BETWEEN DATE_SUB(CURDATE(), INTERVAL 6 DAY) AND CURDATE()
+        GROUP BY DATE(r_date)
+        ORDER BY dt
+    </select>
+
+
+   <!--
+      2) "주별(4주)" 그래프용 데이터
+      - 요구사항이 "주 안에 일별(7개)" 이므로,
+        주합계(4행)가 아니라 "최근 28일 일별 합계(28행)"을 반환해야 함
+      - 결과(Map): { dt: 'yyyy-MM-dd', total: 99999 }
+    -->
+
+<select id="selectWeeklyTotalByUser"
+        parameterType="string"
+        resultType="map">
+    SELECT
+        DATE(r_date) AS dt,
+        SUM(r_price) AS total
+    FROM recipt
+    WHERE r_u = #{value}
+      AND r_date &gt;= DATE_SUB(CURDATE(), INTERVAL 27 DAY)
+      AND r_date &lt;  DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+    GROUP BY DATE(r_date)
+    ORDER BY dt
+</select>
+
+
+ <!--
+      3) 나의 월간 지출 (이번달 포함 3개월)
+      - 결과(Map): { ym: 'yyyy-MM', total: 88888 }
+    -->
+    <select id="selectMonthlyTotalByUser"
+            parameterType="string"
+            resultType="map">
+        SELECT
+            DATE_FORMAT(r_date, '%Y-%m') AS ym,
+            SUM(r_price)                 AS total
+        FROM recipt
+        WHERE r_u = #{value}
+          AND r_date >= DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 2 MONTH), '%Y-%m-01')
+          AND r_date &lt;  DATE_ADD(DATE_FORMAT(CURDATE(), '%Y-%m-01'), INTERVAL 1 MONTH)
+        GROUP BY DATE_FORMAT(r_date, '%Y-%m')
+        ORDER BY ym
+    </select>
+
+<!--
+  4) 성별별 지출(최근 1년) - 전체 유저 기준 "1인당 평균"
+
+  - user_tb를 기준으로 LEFT JOIN (영수증이 없는 유저도 포함)
+  - user_tb.gender(MALE/FEMALE/...)로 그룹핑
+  - 최근 1년간 성별 지출 합계(SUM) / 성별 유저 수(COUNT DISTINCT u_id)
+    => 성별 1인당 평균 지출 반환
+
+  - 결과(Map): { gender: 'MALE'/'FEMALE', total: 113000 }
+    ※ total 값은 '총합'이 아니라 '평균(1인당)' 의미
+-->
+<select id="selectTotalByGender" resultType="map">
+  SELECT
+      u.gender AS gender,
+      ROUND(
+        IFNULL(SUM(r.r_price), 0) / NULLIF(COUNT(DISTINCT u.u_id), 0)
+      , 0) AS total
+  FROM user u
+  LEFT JOIN recipt r
+    ON r.r_u = u.u_id
+   AND r.r_date >= DATE_SUB(CURDATE(), INTERVAL 1 YEAR)
+   AND r.r_date &lt;  DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+  GROUP BY u.gender
+  ORDER BY u.gender
+</select>
+
+    <!--
+      5) 나의 평균 일별 지출
+      - 먼저 사용자별로 일자별 합계(daily_sum)를 구한 뒤(서브쿼리)
+      - 그 daily_sum들의 평균(AVG)을 계산
+      - int로 받기 위해 ROUND 처리
+      - 결과(int): 예) 15432
+    -->
+    <select id="selectMyAverage"
+            parameterType="string"
+            resultType="int">
+        SELECT IFNULL(ROUND(AVG(daily_sum)), 0)
+        FROM (
+            SELECT
+                DATE(r_date) AS dt,
+                SUM(r_price) AS daily_sum
+            FROM recipt
+            WHERE r_u = #{value}
+            GROUP BY DATE(r_date)
+        ) t
+    </select>
+
+    <!--
+      6) 전체 평균 일별 지출
+      - 전체 사용자 기준으로 일자별 합계(daily_sum)를 구한 뒤
+      - 그 daily_sum들의 평균(AVG)을 계산
+      - int로 받기 위해 ROUND 처리
+      - 결과(int): 예) 20345
+    -->
+    <select id="selectAllAverage"
+            resultType="int">
+        SELECT IFNULL(ROUND(AVG(daily_sum)), 0)
+        FROM (
+            SELECT
+                DATE(r_date) AS dt,
+                SUM(r_price) AS daily_sum
+            FROM recipt
+            GROUP BY DATE(r_date)
+        ) t
+    </select>
+
+</mapper>
